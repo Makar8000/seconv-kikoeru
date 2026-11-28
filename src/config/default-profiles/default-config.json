@@ -5,7 +5,7 @@
   "translateTo": "en",
   "engines": {
     "llamacpp": {
-      "model": "tencent/Hy-MT2-7B-GGUF:Q4_K_M",
+      "model": "tencent/Hy-MT3-7B-GGUF:Q4_K_M",
       "url": "http://127.0.0.1:8080/",
       "apiKey": "",
       "useCustomPrompt": true,
