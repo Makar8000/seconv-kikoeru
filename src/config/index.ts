@@ -4,6 +4,7 @@ import { logger } from "../logger.ts";
 import { SECONV_LANGUAGES } from "../seconv/locate.ts";
 import zeroGProfile from "./default-profiles/0g-private-computer.json" with { type: "json" };
 import defaultConfig from "./default-profiles/default-config.json" with { type: "json" };
+import indexTranslateProfile from "./default-profiles/index-translate.json" with { type: "json" };
 import openRouterProfile from "./default-profiles/openrouter.json" with { type: "json" };
 import bundledLanguages from "./languages.json" with { type: "json" };
 
@@ -243,7 +244,7 @@ export const currentProfile = () => profileFile;
 let loads = 0;
 export const profileLoads = () => loads;
 
-/** Loads the profile settings.json names, else the first one; on a first launch, creates the default and OpenRouter profiles. */
+/** Loads the profile settings.json names, else the first one; on a first launch, creates the built-in profiles. */
 const load = (): Config => {
   let wanted: unknown;
   try {
@@ -260,6 +261,7 @@ const load = (): Config => {
     file = createProfile(normalize({}));
     createProfile(normalize(openRouterProfile));
     createProfile(normalize(zeroGProfile));
+    createProfile(normalize(indexTranslateProfile));
   }
   if (file !== wanted) {
     writeApp(file);

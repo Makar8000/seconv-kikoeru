@@ -1,0 +1,11 @@
+{
+  "name": "Index-Translate",
+  "translateEngine": "openai-compatible",
+  "engines": {
+    "openai-compatible": {
+      "url": "https://index-translate.bilibili.com/v1/chat/completions",
+      "model": "Index-Translate-35B-A3B",
+      "prompt": "You are translating a transcript of ASMR audio, in which a speaker talks directly to the listener. Translate the following {0} text into natural spoken {1} that keeps the speaker's tone. Keep the same number of lines: leave every line break and every line containing only a period in place. Reply with one translation only, without notes or explanations:"
+    }
+  }
+}
