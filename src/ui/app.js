@@ -173,6 +173,7 @@ const syncPromptToggle = () => {
 const EMPTY_URL = {
   llamacpp: "http://127.0.0.1:8080/",
   "openai-compatible": "http://localhost:8000/v1/chat/completions",
+  "openai-compatible-advanced": "http://localhost:8000/v1/chat/completions",
   libretranslate: "http://localhost:5000/",
   deepl: "https://api-free.deepl.com/",
 };

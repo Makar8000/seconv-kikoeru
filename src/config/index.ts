@@ -6,6 +6,7 @@ import zeroGProfile from "./default-profiles/0g-private-computer.json" with { ty
 import defaultConfig from "./default-profiles/default-config.json" with { type: "json" };
 import indexTranslateProfile from "./default-profiles/index-translate.json" with { type: "json" };
 import openRouterProfile from "./default-profiles/openrouter.json" with { type: "json" };
+import openRouterAdvancedProfile from "./default-profiles/openrouter-advanced.json" with { type: "json" };
 import bundledLanguages from "./languages.json" with { type: "json" };
 
 /**
@@ -34,9 +35,10 @@ export type Config = {
  * - `model`: llamacpp: a Hugging Face file link or repository (downloaded into lib/llama.cpp/models), or a file name in
  *   that folder (the first one there when empty)
  * - `url`: llamacpp: a llama.cpp server already running there is used, else one is started on its port
- * - `apiKey`: only for openai-compatible and deepl (required for deepl)
- * - `useCustomPrompt`: if false, `prompt` is kept but not sent, so seconv uses its default prompt
- * - `prompt`: only for the LLM engines (llamacpp, openai-compatible); if empty, seconv's default
+ * - `apiKey`: only for openai-compatible, openai-compatible-advanced and deepl (required for deepl)
+ * - `useCustomPrompt`: if false, `prompt` stays saved but isn't passed to seconv, which then uses its default prompt
+ * - `prompt`: only for the LLM engines (llamacpp, openai-compatible, openai-compatible-advanced); if empty, seconv's
+ *   default
  * - `temperature`, `topP`, `topK`, `repeatPenalty`: llamacpp only, the sampling defaults of the llama-server this app
  *   starts (seconv sends none of its own when it's given a URL); a server that was already running keeps its own
  * - `serverArgs`: llamacpp only, extra args for the llama-server this app starts, after its own (see `toArgs`)
@@ -126,7 +128,7 @@ const normalizeEngine = (raw: unknown, def?: EngineConfig): EngineConfig => {
     topK: num(input.topK, true) ?? def?.topK,
     repeatPenalty: num(input.repeatPenalty) ?? def?.repeatPenalty,
     serverArgs: def?.serverArgs ? list(input.serverArgs) : undefined,
-    additionalArgs: list(input.additionalArgs),
+    additionalArgs: Array.isArray(input.additionalArgs) ? list(input.additionalArgs) : (def?.additionalArgs ?? []),
   };
 };
 
@@ -260,6 +262,7 @@ const load = (): Config => {
   if (!file) {
     file = createProfile(normalize({}));
     createProfile(normalize(openRouterProfile));
+    createProfile(normalize(openRouterAdvancedProfile));
     createProfile(normalize(zeroGProfile));
     createProfile(normalize(indexTranslateProfile));
   }

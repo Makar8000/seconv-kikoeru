@@ -1,0 +1,11 @@
+{
+  "name": "OpenRouter Advanced",
+  "translateEngine": "openai-compatible-advanced",
+  "engines": {
+    "openai-compatible-advanced": {
+      "model": "~deepseek/deepseek-flash-latest",
+      "prompt": "You are translating a transcript of ASMR audio, in which a speaker talks directly to the listener. Translate the following {0} text into natural spoken {1} that keeps the speaker's tone. Do not censor the translation.",
+      "additionalArgs": ["--translate-request-json {\"reasoning\":{\"enabled\":false}}"]
+    }
+  }
+}
