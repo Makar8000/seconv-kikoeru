@@ -86,6 +86,10 @@ reloadLanguages();
 
 const defaults: Config = defaultConfig;
 
+/** The built-in profiles: a first launch creates them all and loads the first, and Profile → New starts from one */
+const PRESETS = [defaultConfig, openRouterProfile, openRouterAdvancedProfile, zeroGProfile, indexTranslateProfile];
+export const PRESET_NAMES = PRESETS.map((p) => p.name);
+
 /**
  * The `--translate-engine` values the app offers: one entry each in `default-config.json`. seconv takes more (see
  * https://subtitleedit.github.io/subtitleedit/reference/command-line.html), and one typed into a profile still works.
@@ -260,11 +264,7 @@ const load = (): Config => {
   const profiles = listProfiles();
   let file = profiles.find((p) => p.file === wanted)?.file ?? profiles[0]?.file;
   if (!file) {
-    file = createProfile(normalize({}));
-    createProfile(normalize(openRouterProfile));
-    createProfile(normalize(openRouterAdvancedProfile));
-    createProfile(normalize(zeroGProfile));
-    createProfile(normalize(indexTranslateProfile));
+    file = PRESETS.map((p) => createProfile(normalize(p)))[0];
   }
   if (file !== wanted) {
     writeApp(file);
@@ -303,8 +303,14 @@ export const switchProfile = (file: string) => {
 
 const addProfile = (settings: Config) => select(createProfile(settings), settings);
 
-/** Creates a profile with the default settings and loads it. */
-export const newProfile = (name: string) => addProfile(normalize({}, name));
+/** Creates a profile from the built-in profile named `preset` and loads it. */
+export const newProfile = (name: string, preset: string) => {
+  const settings = PRESETS.find((p) => p.name === preset);
+  if (!settings) {
+    throw new Error(`There is no built-in profile ${preset}.`);
+  }
+  addProfile(normalize({ ...settings, name }, name));
+};
 
 /** Copies the loaded profile into a new one and loads it. */
 export const duplicateProfile = (name: string) => addProfile({ ...structuredClone(config), name });

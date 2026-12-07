@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { busyReason, hooks, install, installLlama, queueFolderOf, state } from "./api.ts";
-import { config, uniqueName } from "./config/index.ts";
+import { config, PRESET_NAMES, uniqueName } from "./config/index.ts";
 import { logger } from "./logger.ts";
 
 /** Opens `url` in the system browser. */
@@ -132,7 +132,9 @@ export const openWindow = async (url: string) => {
       inPage("confirmRestore()");
     }
     if (id === "profile-new") {
-      inPage(`askProfile("new", ${JSON.stringify(uniqueName("New profile"))})`);
+      // Each built-in profile, with a free name for a profile made from it
+      const presets = PRESET_NAMES.map((name) => ({ name, suggested: uniqueName(name) }));
+      inPage(`askProfile("new", ${JSON.stringify(presets[0].suggested)}, ${JSON.stringify(presets)})`);
     }
     if (id === "profile-duplicate") {
       inPage(`askProfile("duplicate", ${JSON.stringify(uniqueName(`${config.name} (copy)`))})`);

@@ -60,7 +60,7 @@ Everything it starts comes from `lib/llama.cpp/`:
 - `subtitleExtensions` - The file extensions to parse. At least one is required.
 
 ## Menu
-- **Profile → New** - Asks for a name, then creates a profile with the default settings and loads it.
+- **Profile → New** - Asks which of the default profiles to start from and for a name, then creates the profile and loads it.
 - **Profile → Duplicate** - Asks for a name, then copies the loaded profile into a new one and loads it.
 - **Profile → Rename** - Renames the loaded profile.
 - **Profile → Delete** - Asks for confirmation, then deletes the loaded profile's file and loads the first profile left. The last profile can't be deleted.

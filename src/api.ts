@@ -282,8 +282,9 @@ const handlers: Record<string, (body: Record<string, unknown>, url: URL) => unkn
   "POST /api/profile": (body) => {
     const name = typeof body.name === "string" ? body.name.trim() : "";
     const file = typeof body.file === "string" ? body.file : "";
+    const preset = typeof body.preset === "string" ? body.preset : "";
     const actions: Record<string, (() => void) | undefined> = {
-      new: name ? () => newProfile(name) : undefined,
+      new: name ? () => newProfile(name, preset) : undefined,
       duplicate: name ? () => duplicateProfile(name) : undefined,
       rename: name ? () => renameProfile(name) : undefined,
       delete: deleteProfile,

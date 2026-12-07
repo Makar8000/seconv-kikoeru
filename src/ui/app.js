@@ -287,8 +287,9 @@ $("profile").addEventListener("change", () => profileAction({ action: "switch", 
 /**
  * Asks a question in the dialog. With `value`, a text field holds it, pre-selected, and the answer is the text typed
  * (Enter confirms); without, the answer is true. Cancel, Escape or a dialog that's already open give null.
+ * With `choice` ({ options, value, onChange }), a "Start from" dropdown comes first; read it from #dialogChoice afterwards.
  */
-const ask = ({ title, message, value, ok = "OK", danger = false, cancel = true }) =>
+const ask = ({ title, message, value, choice, ok = "OK", danger = false, cancel = true }) =>
   new Promise((resolve) => {
     const dialog = $("dialog");
     if (dialog.open) {
@@ -296,6 +297,13 @@ const ask = ({ title, message, value, ok = "OK", danger = false, cancel = true }
       return;
     }
     const input = $("dialogInput");
+    const select = $("dialogChoice");
+    $("dialogChoiceLabel").hidden = !choice;
+    select.hidden = !choice;
+    if (choice) {
+      fillSelect(select, choice.options, choice.value);
+    }
+    select.onchange = choice?.onChange ?? null;
     $("dialogTitle").textContent = title;
     $("dialogMessage").textContent = message;
     input.hidden = value === undefined;
@@ -326,7 +334,8 @@ const ask = ({ title, message, value, ok = "OK", danger = false, cancel = true }
 $("dialogCancel").addEventListener("click", () => $("dialog").close());
 
 const PROFILE_DIALOGS = { new: ["New profile", "Create"], duplicate: ["Duplicate profile", "Duplicate"], rename: ["Rename profile", "Rename"] };
-globalThis.askProfile = async (action, suggested) => {
+// `presets` (New only): the built-in profiles to start from, each with a free name for the new profile
+globalThis.askProfile = async (action, suggested, presets) => {
   if (action === "delete") {
     const message = `Delete the profile "${suggested}"? This can't be undone.`;
     if (await ask({ title: "Delete profile", message, ok: "Delete", danger: true })) {
@@ -335,9 +344,20 @@ globalThis.askProfile = async (action, suggested) => {
     return;
   }
   const [title, ok] = PROFILE_DIALOGS[action];
-  const name = await ask({ title, message: "Profile name", value: suggested, ok });
+  const choice = presets && {
+    options: presets.map((p) => ({ value: p.name, label: p.name })),
+    value: presets[0].name,
+    // Another preset suggests its name, unless a name of one's own was typed
+    onChange: () => {
+      const input = $("dialogInput");
+      if (presets.some((p) => p.suggested === input.value)) {
+        input.value = presets.find((p) => p.name === $("dialogChoice").value).suggested;
+      }
+    },
+  };
+  const name = await ask({ title, message: "Profile name", value: suggested, choice, ok });
   if (name?.trim()) {
-    profileAction({ action, name: name.trim() });
+    profileAction({ action, name: name.trim(), preset: presets && $("dialogChoice").value });
   }
 };
 globalThis.confirmRestore = async () => {
